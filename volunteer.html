@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f1115">
+  <title>BeaconSOS - Volunteer Map</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet CSS for Mapping -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script src="pwa-init.js"></script>
+  <style>
+    /* Volunteer specific overrides */
+    body { height: 100vh; overflow: hidden; }
+    .volunteer-layout { display: flex; flex-direction: column; height: 100vh; }
+    #map { flex-grow: 1; width: 100%; z-index: 10; }
+    
+    .volunteer-panel {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 500px;
+      z-index: 1000;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body class="volunteer-layout">
+  
+  <nav class="navbar">
+    <div class="nav-brand">Beacon<span>SOS</span> <span style="font-size: 0.8rem; font-weight: 500; color:var(--text-secondary); margin-left: 1rem;">Volunteer Dispatch</span></div>
+    <div style="display: flex; gap: 1rem; align-items: center;">
+      <div id="volunteer-identity" style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; background: rgba(0,0,0,0.3); padding: 0.25rem 0.75rem; border-radius: 50px; border: 1px solid var(--border-light);"></div>
+      <div class="status-badge status-online">
+        <span class="status-dot" style="background: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue-glow);"></span>
+        <span class="status-text" id="active-tasks-count">0 Active Alerts</span>
+      </div>
+      <button id="btn-logout" class="btn-outline" style="font-size: 0.8rem; padding: 0.25rem 1rem;">LOGOUT</button>
+    </div>
+  </nav>
+
+  <!-- The Map Container -->
+  <div id="map"></div>
+
+  <!-- Information Panel -->
+  <div class="volunteer-panel" id="volunteer-panel" style="display: none;">
+    <h3 id="panel-name">Connecting...</h3>
+    <p class="subtitle mt-1" id="panel-need">Loading details...</p>
+    <p class="mt-2" style="font-size: 0.9rem;" id="panel-details">-</p>
+        <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+          <button id="btn-accept" class="btn btn-action" style="padding: 0.75rem;">ACCEPT DISPATCH</button>
+          <button id="btn-resolve" class="btn btn-sos" style="padding: 0.75rem; display: none; background: var(--accent-green); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);">MARK RESOLVED</button>
+          <button id="btn-close" class="btn btn-secondary" style="padding: 0.75rem;">Close Panel</button>
+        </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Main logic -->
+  <script type="module" src="volunteer.js"></script>
+</body>
+</html>

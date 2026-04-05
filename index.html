@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f1115">
+  <title>BeaconSOS - Emergency Response Network</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script src="pwa-init.js"></script>
+</head>
+<body class="bg-hero">
+  
+  <nav class="navbar" style="background: transparent; border: none; padding: 2rem;">
+    <div class="nav-brand" style="font-size: 1.5rem;">Beacon<span>SOS</span></div>
+    <div class="nav-actions">
+      <button id="btn-open-login" class="btn-outline">LOGIN</button>
+      <button id="btn-open-register" class="btn-outline">REGISTER</button>
+    </div>
+  </nav>
+
+  <main class="container flex-center" style="margin-top: 2rem;">
+    <!-- The native SOS Form centered on the landing page -->
+    <div class="card" style="width: 100%; max-width: 500px; background: rgba(26, 29, 36, 0.95); backdrop-filter: blur(10px);">
+      <div class="text-center mb-4">
+        <h1 class="text-gradient">Emergency Response Network</h1>
+        <p class="subtitle mt-1">Connecting people in need with life-saving resources during disasters.</p>
+      </div>
+
+      <div class="status-badge status-online flex-center mb-4" id="connection-status" style="margin: 0 auto; display: flex; width: max-content;">
+        <span class="status-dot"></span>
+        <span class="status-text">Online</span>
+      </div>
+
+      <form id="sos-form" class="mt-4">
+        <div class="form-group">
+          <label for="name">Your Name (Optional)</label>
+          <input type="text" id="name" placeholder="Enter your name" autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="needs">What do you need primarily?</label>
+          <select id="needs" required>
+            <option value="" disabled selected>Select an emergency need...</option>
+            <option value="medical">Medical Assistance</option>
+            <option value="evacuation">Evacuation</option>
+            <option value="supplies">Food / Water Supplies</option>
+            <option value="shelter">Shelter</option>
+            <option value="other">Other / General SOS</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="details">Additional Details (Safe room, injuries, etc.)</label>
+          <textarea id="details" rows="3" placeholder="I am trapped on the 2nd floor..."></textarea>
+        </div>
+
+        <div class="form-group mt-2">
+          <button type="button" class="btn btn-secondary" id="btn-location">
+            📍 Acquire Precise Location
+          </button>
+          <p id="location-status" class="subtitle text-center mt-1" style="font-size: 0.8rem;"></p>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn btn-sos" style="font-weight: 800;">
+            SEND SOS
+          </button>
+        </div>
+      </form>
+
+      <!-- Active Request Status View (Hidden by default) -->
+      <div id="active-request-view" style="display: none; text-align: center; padding: 1rem;">
+        <div class="loader" id="status-loader" style="margin: 0 auto 1.5rem auto; width: 40px; height: 40px; border-width: 4px;"></div>
+        <h2 id="status-title" class="text-gradient">Broadcasting SOS...</h2>
+        <p id="status-subtitle" class="subtitle mt-2" style="font-size: 1.1rem; color: var(--text-primary);">Waiting for emergency responders to accept your request.</p>
+        
+        <div id="volunteer-card" class="mt-4" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); padding: 1rem; border-radius: 12px; display: none;">
+          <h4 id="volunteer-name" style="color: var(--accent-blue); margin-bottom: 0.5rem;"></h4>
+          <p id="volunteer-eta" style="color: var(--accent-green); font-weight: 600;">✅ Contact Established. En route to your position.</p>
+        </div>
+        
+        <button id="btn-cancel-sos" class="btn btn-secondary mt-4">Cancel Request / Return</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- REGISTER MODAL -->
+  <div class="modal-overlay" id="modal-register">
+    <div class="modal">
+      <button class="modal-close" id="close-register">&times;</button>
+      <h2 class="modal-title">Volunteer Register</h2>
+      <form id="form-register">
+        <input type="text" id="reg-name" placeholder="Name" required>
+        <input type="number" id="reg-age" placeholder="Age" required>
+        <input type="email" id="reg-email" placeholder="Email" required>
+        <input type="password" id="reg-password" placeholder="Password" required>
+        <button type="submit" class="btn btn-primary btn-action" style="width: 100%;">Register</button>
+        
+        <div style="text-align: center; margin: 1.5rem 0; color: #888; font-size: 0.9rem;">OR</div>
+        
+        <button type="button" id="btn-reg-google" class="btn btn-google">Sign up with Google</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="modal-login">
+    <div class="modal">
+      <button class="modal-close" id="close-login">&times;</button>
+      
+      <div class="auth-toggle">
+        <div class="auth-toggle-btn active" id="toggle-volunteer">Volunteer</div>
+        <div class="auth-toggle-btn" id="toggle-admin">Admin</div>
+      </div>
+
+      <h2 class="modal-title" id="login-title">Volunteer Login</h2>
+      
+      <!-- VOLUNTEER LOGIN FORM -->
+      <form id="form-login-volunteer">
+        <input type="email" id="log-email" placeholder="Email" required>
+        <input type="password" id="log-password" placeholder="Password" required>
+        <button type="submit" class="btn btn-primary btn-action" style="width: 100%;">Login</button>
+        
+        <div style="text-align: center; margin: 1.5rem 0; color: #888; font-size: 0.9rem;">OR</div>
+        
+        <button type="button" id="btn-log-google" class="btn btn-google">Login with Google</button>
+        <button type="button" id="btn-log-phone-start" class="btn btn-phone">Login with Phone Number</button>
+      </form>
+
+      <!-- ADMIN LOGIN FORM (Hidden by default) -->
+      <form id="form-login-admin" style="display: none;">
+        <input type="email" id="admin-email" placeholder="Admin Email" required>
+        <input type="password" id="admin-password" placeholder="Password" required>
+        <button type="submit" class="btn btn-primary btn-action" style="background:var(--accent-red); width: 100%;">HQ Login</button>
+      </form>
+
+      <!-- PHONE AUTH FORM (Hidden by default) -->
+      <form id="form-login-phone" style="display: none;">
+        <p class="subtitle text-center mb-2" style="color: #666;">Enter your phone number starting with Country Code (e.g. +91)</p>
+        <input type="tel" id="phone-number" placeholder="+91 9876543210" required>
+        <div id="recaptcha-container"></div>
+        <button type="button" id="btn-send-code" class="btn btn-primary btn-action" style="width: 100%;">Send Code</button>
+        
+        <div id="code-verification-section" style="display: none; margin-top: 1rem;">
+          <input type="text" id="phone-otp" placeholder="6-digit OTP" required>
+          <button type="button" id="btn-verify-code" class="btn btn-primary btn-action" style="width: 100%;">Verify & Login</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script> <!-- Still handles the SOS form logic -->
+  <script type="module" src="auth.js"></script> <!-- New auth logic -->
+</body>
+</html>
