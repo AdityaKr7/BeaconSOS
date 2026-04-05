@@ -9,10 +9,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.admin == true;
     }
 
-    function isVolunteer() {
-      return isSignedIn() && request.auth.token.volunteer == true;
-    }
-
     match /sos_requests/{requestId} {
       allow create: if request.resource.data.keys().hasOnly([
         'name',
@@ -24,20 +20,18 @@ service cloud.firestore {
       ])
       && request.resource.data.status == 'pending';
 
-      allow read: if isVolunteer() || isAdmin();
+      allow read: if isSignedIn();
 
-      allow update: if isVolunteer()
+      allow update: if isSignedIn()
         && request.resource.data.diff(resource.data).changedKeys().hasOnly([
           'status',
           'acceptedBy'
         ])
         && (
           (resource.data.status == 'pending'
-            && request.resource.data.status == 'accepted'
-            && request.resource.data.acceptedBy == request.auth.token.email)
+            && request.resource.data.status == 'accepted')
           ||
           (resource.data.status == 'accepted'
-            && resource.data.acceptedBy == request.auth.token.email
             && request.resource.data.status == 'resolved')
         );
 
